@@ -1,0 +1,53 @@
+{% extends 'pipelines/base.html' %}
+{% load static %}
+{% block content %}
+<div class="record-layout">
+  <section class="card record-card">
+    <h1>{{ page_title|default:"Record Pipeline Route" }}</h1>
+    <p class="muted">{% if continue_mode %}Use this on a mobile phone outside to continue an existing saved route. Select the main line and subline, wait for the previous GPS points to load, press Start, then walk or drive from the last recorded point. New GPS points are added to the same route. Press Stop when finished.{% else %}Use this on a mobile phone outside. Select the main line and subline, press Start, then walk or drive along the pipeline. The app saves good GPS points automatically every few seconds while you move. Press Stop when finished.{% endif %}</p>
+
+    <label for="mainLineSelect">Main Line</label>
+    <select id="mainLineSelect" required>
+      <option value="">-- Select Main Line --</option>
+      {% for main_line in main_lines %}
+        <option value="{{ main_line.id }}">{{ main_line.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="pipelineSelect">Subline</label>
+    <select id="pipelineSelect" required disabled>
+      <option value="">{% if continue_mode %}-- Select Previous Route --{% else %}-- Select Subline --{% endif %}</option>
+      {% for p in pipelines %}
+        <option value="{{ p.id }}" data-main-line-id="{% if p.main_line %}{{ p.main_line.id }}{% endif %}" data-length="{{ p.length }}">{{ p.name }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="button-row">
+      <button class="btn success" id="startBtn" type="button">{% if continue_mode %}Start Continue Recording{% else %}Start Recording Route{% endif %}</button>
+      <button class="btn danger" id="stopBtn" type="button" disabled>Stop Recording</button>
+    </div>
+
+    <div class="status-box">
+      <div>Status: <strong id="recordStatus">Not recording</strong></div>
+      <div>Saved points: <strong id="savedCount">0</strong></div>
+      <div>Line length: <strong id="lengthText">0.00 m</strong></div>
+      <div>Current accuracy: <strong id="accuracyText">-</strong></div>
+      <div>Current latitude: <strong id="latText">-</strong></div>
+      <div>Current longitude: <strong id="lngText">-</strong></div>
+    </div>
+
+    <p class="warning">Survey filtering is enabled to reduce GPS zigzag errors: the app waits for 5 stable GPS readings, keeps line length at 0 until valid GPS points are saved, saves only after 5 meters of valid movement, accepts points up to 15 meters accuracy, waits about 4 seconds between saved points, and ignores sudden jumps.</p>
+    <p class="muted">The browser GPS permission box is controlled by Chrome/Android. To use GPS, choose <strong>Allow while visiting the site</strong> or <strong>Allow this time</strong>.</p>
+  </section>
+
+  <section id="recordMap"></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.ROUTE_SAVE_URL = "{% url 'route_point_save' %}";
+  window.ROUTE_POINTS_URL_TEMPLATE = "{% url 'route_points_data' 0 %}";
+  window.CONTINUE_ROUTE_MODE = {% if continue_mode %}true{% else %}false{% endif %};
+</script>
+<script src="{% static 'pipelines/js/record_route.js' %}?v=continue-route-20260602"></script>
+{% endblock %}

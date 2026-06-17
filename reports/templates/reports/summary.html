@@ -1,0 +1,33 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>Reports</h1>
+<div class="cards">
+  <div class="card"><h3>Pipelines</h3><p>{{ pipeline_count }}</p></div>
+  <div class="card"><h3>GPS Points</h3><p>{{ point_count }}</p></div>
+  <div class="card"><h3>Open Issues</h3><p>{{ open_issue_count }}</p></div>
+  <div class="card"><h3>Open Tasks</h3><p>{{ open_task_count }}</p></div>
+</div>
+<div class="panel">
+  <h2>Pipeline Route Point Summary</h2>
+  <form class="search-bar compact" data-table-search="reportPipelineTable">
+    <input type="search" placeholder="Search report list...">
+    <button type="submit" class="btn">Search</button>
+    <button type="button" class="btn secondary" data-clear-search>Clear</button>
+  </form>
+  <div class="table-wrap">
+  <table class="data-table pipeline-table" id="reportPipelineTable" data-page-size="30">
+    <tr><th>Pipeline</th><th>Status</th><th>Saved GPS Points</th><th>Length</th></tr>
+    {% for pipeline in pipelines %}
+      <tr>
+        <td>{{ pipeline.name }}</td>
+        <td>{{ pipeline.status }}</td>
+        <td>{{ pipeline.points.count }}</td>
+        <td>{{ pipeline.length }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No pipelines yet.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipeline GPS Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{% static 'pipelines/css/style.css' %}?v=pdf-report-live-map-20260601">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Pipeline GPS Tracker</div>
+  <button type="button" id="mobile-menu-button" class="mobile-menu-button" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation menu">☰ Menu</button>
+  <nav id="main-nav" class="grouped-nav" aria-label="Main navigation">
+    {% if user.is_authenticated %}
+      <div class="nav-group">
+        <button class="nav-group-title" type="button">Main</button>
+        <div class="nav-menu">
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'pipeline_map' %}">Map</a>
+          <a href="{% url 'pdf_map_report' %}">PDF Report Map</a>
+          <a href="{% url 'map_style_config' %}">Map Configuration</a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-group-title" type="button">Pipelines</button>
+        <div class="nav-menu">
+          <a href="{% url 'main_line_list' %}">Main Lines</a>
+          <a href="{% url 'pipeline_list' %}">Sublines</a>
+          <a href="{% url 'gps_points_list' %}">Pipeline GPS List</a>
+          <a href="{% url 'route_record' %}">Record Route</a>
+          <a href="{% url 'continue_route_record' %}">Continue Record Route</a>
+          <a href="{% url 'import_gps_route' %}">Import GPS Route</a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-group-title" type="button">Boreholes</button>
+        <div class="nav-menu">
+          <a href="{% url 'borehole_list' %}">Borehole List</a>
+          <a href="{% url 'import_borehole_gps' %}">Import GPS</a>
+          <a href="{% url 'point_create' %}">Take Borehole GPS Point</a>
+          <a href="{% url 'borehole_gps_list' %}">Borehole GPS List</a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-group-title" type="button">Points</button>
+        <div class="nav-menu">
+          <a href="{% url 'point_list' %}">Points List</a>
+          <a href="{% url 'import_point_gps' %}">Import GPS</a>
+          <a href="{% url 'point_gps_create' %}">Take Point GPS</a>
+          <a href="{% url 'point_gps_list' %}">Points GPS List</a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-group-title" type="button">Operations</button>
+        <div class="nav-menu">
+          <a href="{% url 'issue_create' %}">Report Issue</a>
+          <a href="{% url 'maintenance_create' %}">Maintenance</a>
+        </div>
+      </div>
+
+      <a class="nav-logout" href="{% url 'logout' %}">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% if messages %}
+    {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'pipelines/js/table_search.js' %}?v=pdf-report-live-map-20260601"></script>
+{% block scripts %}{% endblock %}
+
+<script>
+(function () {
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('tr.clickable-row[data-href]').forEach(function (row) {
+      row.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, input, select, textarea')) return;
+        window.location.href = row.dataset.href;
+      });
+      row.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          window.location.href = row.dataset.href;
+        }
+      });
+    });
+  });
+})();
+</script>
+
+
+
+<script>
+(function () {
+  function mobileMode() {
+    return window.matchMedia("(max-width: 800px)").matches;
+  }
+
+  function getItems() {
+    return {
+      nav: document.getElementById("main-nav"),
+      toggle: document.getElementById("mobile-menu-button"),
+      groups: document.querySelectorAll("#main-nav .nav-group")
+    };
+  }
+
+  function closeGroups() {
+    document.querySelectorAll("#main-nav .nav-group").forEach(function (group) {
+      group.classList.remove("is-open");
+      var btn = group.querySelector(".nav-group-title");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function applyResponsiveState() {
+    var items = getItems();
+    if (!items.nav || !items.toggle) return;
+
+    if (mobileMode()) {
+      items.toggle.style.display = "inline-flex";
+      items.toggle.style.visibility = "visible";
+      if (items.nav.classList.contains("is-mobile-open")) {
+        items.nav.style.display = "flex";
+      } else {
+        items.nav.style.display = "none";
+        closeGroups();
+      }
+    } else {
+      items.toggle.style.display = "none";
+      items.toggle.style.visibility = "hidden";
+      items.toggle.setAttribute("aria-expanded", "false");
+      items.nav.classList.remove("is-mobile-open");
+      items.nav.style.display = "flex";
+      closeGroups();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var items = getItems();
+    if (!items.nav || !items.toggle) return;
+
+    items.toggle.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!mobileMode()) return;
+
+      var open = !items.nav.classList.contains("is-mobile-open");
+      items.nav.classList.toggle("is-mobile-open", open);
+      items.toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      applyResponsiveState();
+    });
+
+    document.querySelectorAll("#main-nav .nav-group-title").forEach(function (btn) {
+      btn.setAttribute("aria-expanded", "false");
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var group = btn.closest(".nav-group");
+        if (!group) return;
+
+        var shouldOpen = !group.classList.contains("is-open");
+        closeGroups();
+        group.classList.toggle("is-open", shouldOpen);
+        btn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!items.nav.contains(event.target) && event.target !== items.toggle) {
+        closeGroups();
+      }
+    });
+
+    document.querySelectorAll("#main-nav a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        if (mobileMode()) {
+          items.nav.classList.remove("is-mobile-open");
+          items.toggle.setAttribute("aria-expanded", "false");
+          applyResponsiveState();
+        }
+      });
+    });
+
+    window.addEventListener("resize", applyResponsiveState);
+    applyResponsiveState();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="cards">
+  <div class="card"><span>Total Pipelines</span><strong>{{ pipeline_count }}</strong></div>
+  <div class="card"><span>GPS Points</span><strong>{{ point_count }}</strong></div>
+  <div class="card"><span>Boreholes</span><strong>{{ borehole_count }}</strong></div>
+  <div class="card"><span>Points</span><strong>{{ map_point_count }}</strong></div>
+  <div class="card"><span>Open Issues</span><strong>{{ issue_count }}</strong></div>
+  <div class="card"><span>Maintenance Tasks</span><strong>{{ task_count }}</strong></div>
+</section>
+
+<section class="panel quick-actions">
+  <h2>Quick Actions</h2>
+
+  <div class="dashboard-action-group">
+    <h3>Pipelines</h3>
+    <a class="btn" href="{% url 'pipeline_create' %}">New Pipeline</a>
+    <a class="btn" href="{% url 'pipeline_list' %}">Pipelines</a>
+    <a class="btn" href="{% url 'import_pipelines' %}">Import Pipelines</a>
+    <a class="btn" href="{% url 'import_gps_route' %}">Import GPS Route</a>
+    <a class="btn" href="{% url 'route_record' %}">Record Route</a>
+  </div>
+
+  <div class="dashboard-action-group">
+    <h3>Boreholes</h3>
+    <a class="btn" href="{% url 'borehole_create' %}">New Borehole</a>
+    <a class="btn" href="{% url 'borehole_list' %}">Boreholes</a>
+  </div>
+
+  <div class="dashboard-action-group">
+    <h3>Points</h3>
+    <a class="btn" href="{% url 'point_item_create' %}">New Point</a>
+    <a class="btn" href="{% url 'point_list' %}">Points</a>
+  </div>
+</section>
+{% endblock %}

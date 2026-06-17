@@ -1,0 +1,38 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="page-header title-row">
+  <h1>Boreholes</h1>
+  <a class="btn" href="{% url 'borehole_create' %}">New Borehole</a>
+</div>
+
+<div class="card">
+  <form class="search-bar" data-table-search="boreholesTable">
+    <input type="search" placeholder="Search boreholes...">
+    <button type="submit" class="btn">Search</button>
+    <button type="button" class="btn secondary" data-clear-search>Clear</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="data-table" id="boreholesTable" data-page-size="30">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for borehole in boreholes %}
+          <tr class="clickable-row" data-href="{% url 'borehole_update' borehole.id %}" tabindex="0" role="link" aria-label="Edit {{ borehole.name }}">
+            <td>{{ borehole.name }}</td>
+            <td>{{ borehole.description|default:'-' }}</td>
+            <td><a class="table-link" href="{% url 'borehole_update' borehole.id %}" onclick="event.stopPropagation();">Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No boreholes yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

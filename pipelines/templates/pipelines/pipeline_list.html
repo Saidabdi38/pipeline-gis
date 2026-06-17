@@ -1,0 +1,60 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="title-row">
+  <h1>Pipelines</h1>
+  <div>
+    <a class="btn" href="{% url 'pipeline_create' %}">New Pipeline</a>
+  </div>
+</div>
+
+<form class="search-bar" data-table-search="pipelineTable">
+  <input type="search" placeholder="Search pipelines by name, description, main line, length, date, or status...">
+  <button type="submit" class="btn">Search</button>
+  <button type="button" class="btn secondary" data-clear-search>Clear</button>
+</form>
+
+<div class="table-wrap">
+<table class="pipeline-table" id="pipelineTable" data-page-size="30">
+  <colgroup>
+    <col class="col-name">
+    <col class="col-description">
+    <col class="col-main-line">
+    <col class="col-length">
+    <col class="col-date">
+    <col class="col-status">
+    <col class="col-actions">
+  </colgroup>
+  <tr><th>Name</th><th>Description</th><th>Main Line</th><th>Length</th><th>Date</th><th>Status</th><th>Details</th></tr>
+  {% for p in pipelines %}
+  <tr class="clickable-row" data-href="{% url 'pipeline_update' p.id %}" tabindex="0" title="Edit {{ p.name }}">
+    <td>{{ p.name }}</td>
+    <td class="description-cell">{{ p.description }}</td>
+    <td>{{ p.main_line }}</td>
+    <td>{{ p.length }}</td>
+    <td>{{ p.register_date }}</td>
+    <td>{{ p.status }}</td>
+    <td><a class="btn secondary small" href="{% url 'pipeline_detail' p.id %}">Details</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">No pipelines yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.clickable-row').forEach(function(row){
+  row.addEventListener('click', function(event){
+    if (event.target.closest('a, button')) { return; }
+    window.location.href = row.dataset.href;
+  });
+  row.addEventListener('keydown', function(event){
+    if(event.key === 'Enter' || event.key === ' '){
+      event.preventDefault();
+      window.location.href = row.dataset.href;
+    }
+  });
+});
+</script>
+{% endblock %}

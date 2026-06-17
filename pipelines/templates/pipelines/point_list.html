@@ -1,0 +1,33 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="title-row">
+  <h1>{{ title|default:'Points' }}</h1>
+  <a class="btn" href="{% url 'point_item_create' %}">New Point</a>
+</div>
+
+<form class="search-bar" data-table-search="pointsTable">
+  <input type="search" placeholder="Search points...">
+  <button type="submit" class="btn">Search</button>
+  <button type="button" class="btn secondary" data-clear-search>Clear</button>
+</form>
+
+<div class="table-wrap">
+<table id="pointsTable" class="pipeline-table data-table" data-page-size="30">
+  <thead>
+    <tr><th>Name</th><th>Main Line</th><th>Description</th><th>GPS Points</th></tr>
+  </thead>
+  <tbody>
+  {% for point in points %}
+    <tr class="clickable-row" data-href="{% url 'point_update' point.id %}" tabindex="0">
+      <td>{{ point.name }}</td>
+      <td>{{ point.main_line.name|default:'-' }}</td>
+      <td>{{ point.description }}</td>
+      <td>{{ point.gps_count }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No points yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

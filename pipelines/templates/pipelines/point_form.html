@@ -1,0 +1,16 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="title-row">
+  <h1>{{ title|default:'Point' }}</h1>
+  <a class="btn secondary" href="{% url 'point_list' %}">Back to Points</a>
+</div>
+
+<form method="post" class="form-card point-edit-form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="button-row">
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'point_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

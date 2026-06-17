@@ -1,0 +1,10 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Save Borehole</button>
+  <a class="btn secondary" href="{% url 'borehole_list' %}">Back to Boreholes</a>
+</form>
+{% endblock %}

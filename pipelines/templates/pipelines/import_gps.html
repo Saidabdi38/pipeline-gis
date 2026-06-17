@@ -1,0 +1,49 @@
+{% extends 'pipelines/base.html' %}
+
+{% block content %}
+<h1>Import GPX Route</h1>
+<p class="muted">
+  Upload <strong>one .gpx file at a time</strong>. Use <strong>Replace existing line</strong> when re-importing a line such as L6/A so the old route is updated instead of duplicated.
+</p>
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="form-grid">
+      <div>
+        <label>GPX file</label>
+        {{ form.gps_file }}
+        <small>{{ form.gps_file.help_text }}</small>
+      </div>
+
+      <div>
+        <label>Import mode</label>
+        {{ form.import_mode }}
+        <small>{{ form.import_mode.help_text }}</small>
+      </div>
+
+      <div>
+        <label>Default accuracy</label>
+        {{ form.default_accuracy }}
+        <small>{{ form.default_accuracy.help_text }}</small>
+      </div>
+    </div>
+
+    <button type="submit" class="btn">Import GPX File</button>
+    <a href="{% url 'pipeline_list' %}" class="btn secondary">Pipelines</a>
+    <a href="{% url 'pipeline_map' %}" class="btn secondary">Back to Map</a>
+  </form>
+</div>
+
+<div class="card">
+  <h3>One GPX file = one pipeline</h3>
+  <p>
+    Use this when your GPX filename is like <strong>M1_L14_...</strong>. The system creates or updates one pipeline from that file.
+  </p>
+  <p class="muted">
+    Example display: Name = <strong>M1/L14</strong>, Main Line = <strong>M1</strong>.
+    The full filename stays in Description. When you import the same GPX again with Replace Existing, old GPS points are replaced so duplicates are not created. Use Append only when you intentionally want to add extra GPS points to the existing route. The pipeline length is calculated automatically from the imported GPX points.
+  </p>
+</div>
+{% endblock %}

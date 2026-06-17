@@ -1,0 +1,57 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="form-card">
+{% csrf_token %}
+{{ form.as_p }}
+<button class="btn" type="submit">Save</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  function setupMainLinePipelineFilter(){
+    const mainLineSelect = document.getElementById('id_main_line');
+    const pipelineSelect = document.getElementById('id_pipeline');
+    if (!mainLineSelect || !pipelineSelect) return;
+
+    const allOptions = Array.from(pipelineSelect.options).map(function(option){
+      return option.cloneNode(true);
+    });
+
+    function filterPipelines(){
+      const selectedMainLine = mainLineSelect.value;
+      const currentPipeline = pipelineSelect.value;
+      pipelineSelect.innerHTML = '';
+
+      allOptions.forEach(function(option){
+        const optionMainLine = option.getAttribute('data-main-line');
+        const isEmptyOption = !option.value;
+        if (isEmptyOption || !selectedMainLine || optionMainLine === selectedMainLine) {
+          pipelineSelect.appendChild(option.cloneNode(true));
+        }
+      });
+
+      const stillExists = Array.from(pipelineSelect.options).some(function(option){
+        return option.value === currentPipeline;
+      });
+      if (stillExists) {
+        pipelineSelect.value = currentPipeline;
+      } else {
+        pipelineSelect.value = '';
+      }
+    }
+
+    mainLineSelect.addEventListener('change', filterPipelines);
+    filterPipelines();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupMainLinePipelineFilter);
+  } else {
+    setupMainLinePipelineFilter();
+  }
+})();
+</script>
+{% endblock %}

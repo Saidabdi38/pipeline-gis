@@ -1,0 +1,26 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>{{ title|default:'Take Borehole GPS Point by Mobile' }}</h1>
+<form method="post" class="form-card">
+{% csrf_token %}
+{{ form.as_p }}
+<button type="button" class="btn secondary" onclick="getGPS()">Get Current GPS</button>
+<button class="btn" type="submit">Save GPS Point</button>
+<p class="muted">GPS permission is controlled by the browser. This page asks only when you press <strong>Get Current GPS</strong>. Choose <strong>Allow while visiting the site</strong> or <strong>Allow this time</strong>.</p>
+<p id="gpsResult" class="small"></p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+function getGPS(){
+  if(!navigator.geolocation){ alert('GPS is not supported by this browser'); return; }
+  navigator.geolocation.getCurrentPosition(function(position){
+    document.getElementById('id_latitude').value = position.coords.latitude.toFixed(7);
+    document.getElementById('id_longitude').value = position.coords.longitude.toFixed(7);
+    document.getElementById('id_accuracy').value = position.coords.accuracy.toFixed(2);
+    document.getElementById('gpsResult').innerHTML = 'GPS captured. Accuracy: ' + position.coords.accuracy.toFixed(2) + ' meters';
+  }, function(error){ alert('Unable to get GPS: ' + error.message); },
+  {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+}
+</script>
+{% endblock %}

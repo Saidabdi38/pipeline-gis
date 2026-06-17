@@ -1,0 +1,23 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>Import Pipelines List</h1>
+
+<div class="card">
+  <p>Upload a CSV file to create or update pipeline records.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Import Pipelines</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>CSV format</h3>
+  <p>Use these headers:</p>
+  <pre>name,description,main_line,length,register_date,status
+M1/L1,Main pipe,M1,5023.40,2026-05-21,active
+M1/L2,Branch pipe,M1,1200.00,2026-05-21,active</pre>
+  <p>Status can be: active, maintenance, damaged, inactive.</p>
+  <p>Date can be like 2026-05-21.</p>
+</div>
+{% endblock %}

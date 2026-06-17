@@ -1,0 +1,24 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<h1>{{ pipeline.name }}</h1>
+<div class="panel">
+<p><b>Description:</b> {{ pipeline.description }}</p>
+<p><b>Main Line:</b> {{ pipeline.main_line }}</p>
+<p><b>Length:</b> {{ pipeline.length }} meters</p>
+<p><b>Register Date:</b> {{ pipeline.register_date }}</p>
+<p><b>Status:</b> {{ pipeline.status }}</p>
+</div>
+<h2>GPS Points</h2>
+<form class="search-bar compact" data-table-search="gpsPointsTable">
+  <input type="search" placeholder="Search GPS points...">
+  <button type="submit" class="btn">Search</button>
+  <button type="button" class="btn secondary" data-clear-search>Clear</button>
+</form>
+<div class="table-wrap">
+<table id="gpsPointsTable" class="pipeline-table" data-page-size="30"><tr><th>Seq</th><th>Name</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th></tr>
+{% for point in pipeline.points.all %}
+<tr><td>{{ point.sequence }}</td><td>{{ point.point_name }}</td><td>{{ point.latitude }}</td><td>{{ point.longitude }}</td><td>{{ point.accuracy }}</td></tr>
+{% empty %}<tr><td colspan="5">No GPS points yet.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

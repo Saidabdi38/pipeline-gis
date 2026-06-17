@@ -1,0 +1,46 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="page-header title-row">
+  <h1>Borehole GPS Points</h1>
+  <a class="btn" href="{% url 'point_create' %}">Take Borehole GPS Point</a>
+</div>
+
+<div class="card">
+  <form class="search-bar" data-table-search="boreholeGpsTable">
+    <input type="search" placeholder="Search borehole GPS points...">
+    <button type="submit" class="btn">Search</button>
+    <button type="button" class="btn secondary" data-clear-search>Clear</button>
+  </form>
+
+  <div class="table-wrap">
+    <table class="data-table" id="boreholeGpsTable" data-page-size="30">
+      <thead>
+        <tr>
+          <th>Borehole Name</th>
+          <th>Latitude</th>
+          <th>Longitude</th>
+          <th>Accuracy</th>
+          <th>Sequence</th>
+          <th>Captured At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for borehole in boreholes %}
+          <tr>
+            <td><a class="table-link" href="{% url 'borehole_gps_update' borehole.id %}">{{ borehole.name }}</a></td>
+            <td>{{ borehole.latitude }}</td>
+            <td>{{ borehole.longitude }}</td>
+            <td>{% if borehole.accuracy %}{{ borehole.accuracy }} m{% else %}-{% endif %}</td>
+            <td>{{ borehole.sequence }}</td>
+            <td>{% if borehole.captured_at %}{{ borehole.captured_at|date:"M d, Y H:i" }}{% else %}-{% endif %}</td>
+            <td><a class="table-link" href="{% url 'borehole_gps_update' borehole.id %}">Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No borehole GPS points yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

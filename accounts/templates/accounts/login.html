@@ -1,0 +1,16 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card odoo-auth-card">
+    <div class="auth-logo">Pipeline GPS</div>
+    <h1>Log in</h1>
+    <p class="auth-subtitle">Manage pipelines, GPS routes, and field reports.</p>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn primary auth-submit" type="submit">Log in</button>
+    </form>
+    <p class="auth-link">No account? <a href="{% url 'register' %}">Create account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="title-row">
+  <h1>{{ title|default:'Point GPS Points' }}</h1>
+  <a class="btn" href="{% url 'point_gps_create' %}">New Point GPS</a>
+</div>
+
+<form class="search-bar" data-table-search="pointGpsTable">
+  <input type="search" placeholder="Search point GPS records...">
+  <button type="submit" class="btn">Search</button>
+  <button type="button" class="btn secondary" data-clear-search>Clear</button>
+</form>
+
+<div class="table-wrap">
+<table id="pointGpsTable" class="pipeline-table data-table" data-page-size="30">
+  <thead>
+    <tr><th>Point</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>Sequence</th><th>Captured At</th></tr>
+  </thead>
+  <tbody>
+  {% for gps in gps_points %}
+    <tr class="clickable-row" data-href="{% url 'point_gps_update' gps.id %}" tabindex="0">
+      <td>{{ gps.point.name }}</td>
+      <td>{{ gps.latitude }}</td>
+      <td>{{ gps.longitude }}</td>
+      <td>{% if gps.accuracy %}{{ gps.accuracy }} m{% else %}-{% endif %}</td>
+      <td>{{ gps.sequence }}</td>
+      <td>{% if gps.captured_at %}{{ gps.captured_at|date:'M d, Y H:i' }}{% else %}-{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No point GPS records yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

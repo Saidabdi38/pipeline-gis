@@ -1,0 +1,18 @@
+{% extends 'pipelines/base.html' %}
+{% load static %}
+{% block content %}
+<div class="map-layout">
+  <aside class="sidebar map-sidebar">
+    <h2>Pipeline Map</h2>
+    <div class="map-list-tools">
+      <input id="mapLineSearch" type="search" placeholder="Search main line, subline, borehole or point..." autocomplete="off">
+    </div>
+    <div id="pipelineList" class="map-line-tree"></div>
+  </aside>
+  <section id="map"></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="embeddedMapData" type="application/json">{{ map_data_json|safe }}</script>
+<script src="{% static 'pipelines/js/map.js' %}?v=subline-full-label-source-20260604"></script>
+{% endblock %}

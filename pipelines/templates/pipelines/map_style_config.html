@@ -1,0 +1,356 @@
+{% extends 'pipelines/base.html' %}
+{% block content %}
+<div class="container map-config-page">
+  <h1>Map Configuration</h1>
+
+  <div class="config-tabs" role="tablist" aria-label="Map configuration tabs">
+    <button type="button" class="config-tab active" data-config-tab="labels">Labels</button>
+    <button type="button" class="config-tab" data-config-tab="lines">Pipeline Lines</button>
+    <button type="button" class="config-tab" data-config-tab="boreholes">Boreholes</button>
+    <button type="button" class="config-tab" data-config-tab="points">Points</button>
+    <button type="button" class="config-tab" data-config-tab="issues">Issues</button>
+    <button type="button" class="config-tab" data-config-tab="label-repeat">Name Repeat</button>
+    <button type="button" class="config-tab" data-config-tab="specific-line">Specific Line</button>
+  </div>
+
+  <form method="post" class="card form-card map-config-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_config">
+    <input type="hidden" id="active_config_tab" name="active_tab" value="labels">
+    <input type="hidden" id="selected_main_line_input" name="main_line" value="{{ selected_main }}">
+    <input type="hidden" id="selected_pipeline_input" name="pipeline" value="{% if selected_pipeline %}{{ selected_pipeline.id }}{% endif %}">
+    <input type="hidden" id="selected_borehole_input" name="borehole" value="{% if selected_borehole %}{{ selected_borehole.id }}{% endif %}">
+    <input type="hidden" id="selected_point_input" name="point" value="{% if selected_point %}{{ selected_point.id }}{% endif %}">
+    <input type="hidden" name="config-label_repeat_count" value="{{ config_form.label_repeat_count.value|default:1 }}">
+
+    <div id="labels" class="config-tab-panel active">
+      <h3>Labels</h3>
+      <div class="specific-line-selects config-target-selects">
+        <p>
+          <label for="labels_main_line">Main Line</label>
+          <select id="labels_main_line" data-target-main>
+            {% for main in main_lines %}
+              <option value="{{ main }}" {% if selected_main == main %}selected{% endif %}>{{ main }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <p>
+          <label for="labels_pipeline">Subline</label>
+          <select id="labels_pipeline" data-target-pipeline>
+            {% for pipeline, display_name in pipeline_display %}
+              <option value="{{ pipeline.id }}" {% if selected_pipeline and selected_pipeline.id == pipeline.id %}selected{% endif %}>{{ display_name }}</option>
+            {% endfor %}
+          </select>
+        </p>
+      </div>
+      {% if selected_pipeline %}<p class="helptext">Selected subline: <strong>{{ selected_pipeline_display }}</strong></p>{% endif %}
+
+      <div class="config-grid">
+        <p>{{ line_style_form.map_label_font_size.label_tag }} {{ line_style_form.map_label_font_size }} <span class="helptext">{{ line_style_form.map_label_font_size.help_text }}</span>{{ line_style_form.map_label_font_size.errors }}</p>
+        <p>{{ line_style_form.map_label_text_color.label_tag }} {{ line_style_form.map_label_text_color }}{{ line_style_form.map_label_text_color.errors }}</p>
+        <p>{{ line_style_form.map_label_background_color.label_tag }} {{ line_style_form.map_label_background_color }}{{ line_style_form.map_label_background_color.errors }}</p>
+        <p>{{ line_style_form.map_label_background_opacity.label_tag }} {{ line_style_form.map_label_background_opacity }}{{ line_style_form.map_label_background_opacity.errors }}</p>
+      </div>
+    </div>
+
+    <div id="lines" class="config-tab-panel">
+      <h3>Pipeline Lines</h3>
+      <div class="specific-line-selects config-target-selects">
+        <p>
+          <label for="lines_main_line">Main Line</label>
+          <select id="lines_main_line" data-target-main>
+            {% for main in main_lines %}
+              <option value="{{ main }}" {% if selected_main == main %}selected{% endif %}>{{ main }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <p>
+          <label for="lines_pipeline">Subline</label>
+          <select id="lines_pipeline" data-target-pipeline>
+            {% for pipeline, display_name in pipeline_display %}
+              <option value="{{ pipeline.id }}" {% if selected_pipeline and selected_pipeline.id == pipeline.id %}selected{% endif %}>{{ display_name }}</option>
+            {% endfor %}
+          </select>
+        </p>
+      </div>
+      {% if selected_pipeline %}<p class="helptext">Selected subline: <strong>{{ selected_pipeline_display }}</strong></p>{% endif %}
+
+      <div class="config-grid">
+        <p>{{ line_style_form.map_line_color.label_tag }} {{ line_style_form.map_line_color }}{{ line_style_form.map_line_color.errors }}</p>
+        <p>
+          {{ line_style_form.map_line_weight.label_tag }} {{ line_style_form.map_line_weight }}
+          {{ line_style_form.map_line_weight.errors }}
+        </p>
+      </div>
+    </div>
+
+    <div id="boreholes" class="config-tab-panel">
+      <h3>Boreholes</h3>
+      <div class="specific-line-selects config-target-selects">
+        <p>
+          <label for="config_borehole_select">Borehole name</label>
+          <select id="config_borehole_select" data-target-borehole>
+            {% for borehole in boreholes %}
+              <option value="{{ borehole.id }}" {% if selected_borehole and selected_borehole.id == borehole.id %}selected{% endif %}>{{ borehole.name }}</option>
+            {% endfor %}
+          </select>
+        </p>
+      </div>
+      {% if selected_borehole %}<p class="helptext">Selected borehole: <strong>{{ selected_borehole.name }}</strong></p>{% endif %}
+
+      <div class="config-grid">
+        <p>{{ config_form.borehole_marker_color.label_tag }} {{ config_form.borehole_marker_color }}{{ config_form.borehole_marker_color.errors }}</p>
+        <p>{{ config_form.borehole_marker_radius.label_tag }} {{ config_form.borehole_marker_radius }}{{ config_form.borehole_marker_radius.errors }}</p>
+      </div>
+    </div>
+
+    <div id="points" class="config-tab-panel">
+      <h3>Points</h3>
+      <div class="specific-line-selects config-target-selects">
+        <p>
+          <label for="config_point_main_line_select">Main Line</label>
+          <select id="config_point_main_line_select" data-target-point-main>
+            {% for main in point_main_lines %}
+              <option value="{{ main }}" {% if selected_point_main == main %}selected{% endif %}>{{ main }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <p>
+          <label for="config_point_select">Point name</label>
+          <select id="config_point_select" data-target-point>
+            {% for point, display_name in point_display %}
+              <option value="{{ point.id }}" {% if selected_point and selected_point.id == point.id %}selected{% endif %}>{{ display_name }}</option>
+            {% endfor %}
+          </select>
+        </p>
+      </div>
+      {% if selected_point %}<p class="helptext">Selected point: <strong>{{ selected_point_display }}</strong></p>{% endif %}
+
+      <div class="config-grid">
+        <p>{{ config_form.point_marker_color.label_tag }} {{ config_form.point_marker_color }}{{ config_form.point_marker_color.errors }}</p>
+        <p>{{ config_form.point_marker_radius.label_tag }} {{ config_form.point_marker_radius }}{{ config_form.point_marker_radius.errors }}</p>
+      </div>
+    </div>
+
+    <div id="issues" class="config-tab-panel">
+      <h3>Issues</h3>
+      <div class="config-grid">
+        <p>{{ config_form.issue_color.label_tag }} {{ config_form.issue_color }}{{ config_form.issue_color.errors }}</p>
+      </div>
+    </div>
+
+    <button type="submit" class="btn">Save Configuration</button>
+  </form>
+
+  <div id="label-repeat" class="config-tab-panel card form-card line-repeat-panel">
+    <h3>Name Repeat</h3>
+    <p class="helptext">Choose the main line and subline, then set how many times that selected line name should appear on the map.</p>
+
+    <div class="specific-line-selects">
+      <p>
+        <label for="repeat_main_line">Main Line</label>
+        <select id="repeat_main_line" name="main_line">
+          {% for main in main_lines %}
+            <option value="{{ main }}" {% if selected_main == main %}selected{% endif %}>{{ main }}</option>
+          {% endfor %}
+        </select>
+      </p>
+      <p>
+        <label for="repeat_pipeline">Subline</label>
+        <select id="repeat_pipeline" name="pipeline">
+          {% for pipeline, display_name in pipeline_display %}
+            <option value="{{ pipeline.id }}" {% if selected_pipeline and selected_pipeline.id == pipeline.id %}selected{% endif %}>{{ display_name }}</option>
+          {% endfor %}
+        </select>
+      </p>
+    </div>
+
+    {% if selected_pipeline %}
+      <form method="post" class="line-repeat-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_repeat">
+        <input type="hidden" name="main_line" value="{{ selected_main }}">
+        <input type="hidden" name="pipeline" value="{{ selected_pipeline.id }}">
+        <div class="config-grid">
+          {{ repeat_form.as_p }}
+        </div>
+        <button type="submit" class="btn">Save Name Repeat for Selected Line</button>
+      </form>
+    {% else %}
+      <p>No pipeline selected.</p>
+    {% endif %}
+  </div>
+
+  <div id="specific-line" class="config-tab-panel card form-card specific-line-panel">
+    <h3>Specific Line Position</h3>
+    <div class="specific-line-selects">
+      <p>
+        <label for="id_main_line">Main Line</label>
+        <select id="id_main_line" name="main_line">
+          {% for main in main_lines %}
+            <option value="{{ main }}" {% if selected_main == main %}selected{% endif %}>{{ main }}</option>
+          {% endfor %}
+        </select>
+      </p>
+      <p>
+        <label for="id_pipeline">Subline</label>
+        <select id="id_pipeline" name="pipeline">
+          {% for pipeline, display_name in pipeline_display %}
+            <option value="{{ pipeline.id }}" {% if selected_pipeline and selected_pipeline.id == pipeline.id %}selected{% endif %}>{{ display_name }}</option>
+          {% endfor %}
+        </select>
+      </p>
+    </div>
+
+    {% if selected_pipeline %}
+      <form method="post" class="specific-line-offset-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_line">
+        <input type="hidden" name="main_line" value="{{ selected_main }}">
+        <input type="hidden" name="pipeline" value="{{ selected_pipeline.id }}">
+        <div class="config-grid">
+          {{ line_form.as_p }}
+        </div>
+        <button type="submit" class="btn">Save Selected Line Position</button>
+      </form>
+    {% else %}
+      <p>No pipeline selected.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  function openConfigTab(tabName) {
+    document.querySelectorAll('.config-tab').forEach(function (button) {
+      button.classList.toggle('active', button.dataset.configTab === tabName);
+    });
+    document.querySelectorAll('.config-tab-panel').forEach(function (panel) {
+      panel.classList.toggle('active', panel.id === tabName);
+    });
+    var mainConfigForm = document.querySelector('.map-config-form');
+    if (mainConfigForm) {
+      mainConfigForm.style.display = (tabName === 'specific-line' || tabName === 'label-repeat') ? 'none' : 'block';
+    }
+  }
+
+  function buildConfigUrl(tabName, params) {
+    var search = new URLSearchParams(window.location.search);
+    Object.keys(params || {}).forEach(function (key) {
+      if (params[key]) search.set(key, params[key]);
+      else search.delete(key);
+    });
+    return window.location.pathname + '?' + search.toString() + '#' + tabName;
+  }
+
+  function goToSelectedLine(mainSelect, pipelineSelect, tabName) {
+    var main = mainSelect ? mainSelect.value : '';
+    var pipeline = pipelineSelect ? pipelineSelect.value : '';
+    window.location.href = buildConfigUrl(tabName, {main_line: main, pipeline: pipeline});
+  }
+
+  function currentTabName() {
+    var active = document.querySelector('.config-tab.active');
+    return active ? active.dataset.configTab : (document.getElementById('active_config_tab') ? document.getElementById('active_config_tab').value : 'labels');
+  }
+
+  function syncHiddenTargets() {
+    var tabName = currentTabName();
+    var pairs = {
+      'labels': ['labels_main_line', 'labels_pipeline'],
+      'lines': ['lines_main_line', 'lines_pipeline'],
+    };
+    var mainInput = document.getElementById('selected_main_line_input');
+    var pipelineInput = document.getElementById('selected_pipeline_input');
+    var activeInput = document.getElementById('active_config_tab');
+    if (activeInput) activeInput.value = tabName;
+    if (pairs[tabName]) {
+      var mainSelect = document.getElementById(pairs[tabName][0]);
+      var pipelineSelect = document.getElementById(pairs[tabName][1]);
+      if (mainInput && mainSelect) mainInput.value = mainSelect.value || '';
+      if (pipelineInput && pipelineSelect) pipelineInput.value = pipelineSelect.value || '';
+    }
+    var boreholeSelect = document.getElementById('config_borehole_select');
+    var boreholeInput = document.getElementById('selected_borehole_input');
+    if (tabName === 'boreholes' && boreholeSelect && boreholeInput) boreholeInput.value = boreholeSelect.value || '';
+    var pointSelect = document.getElementById('config_point_select');
+    var pointInput = document.getElementById('selected_point_input');
+    if (tabName === 'points') {
+      var pointMainSelect = document.getElementById('config_point_main_line_select');
+      if (pointMainSelect) {
+        var search = new URLSearchParams(window.location.search);
+        search.set('point_main_line', pointMainSelect.value || '');
+      }
+      if (pointSelect && pointInput) pointInput.value = pointSelect.value || '';
+    }
+  }
+
+  function goToSelectedBorehole(select, tabName) {
+    window.location.href = buildConfigUrl(tabName, {borehole: select ? select.value : ''});
+  }
+
+  function goToSelectedPoint(select, tabName) {
+    var pointMainSelect = document.getElementById('config_point_main_line_select');
+    window.location.href = buildConfigUrl(tabName, {point_main_line: pointMainSelect ? pointMainSelect.value : '', point: select ? select.value : ''});
+  }
+
+  function goToSelectedPointMain(select, tabName) {
+    window.location.href = buildConfigUrl(tabName, {point_main_line: select ? select.value : '', point: ''});
+  }
+
+  document.querySelectorAll('.config-tab').forEach(function (button) {
+    button.addEventListener('click', function () {
+      openConfigTab(button.dataset.configTab);
+      var activeInput = document.getElementById('active_config_tab');
+      if (activeInput) activeInput.value = button.dataset.configTab;
+      if (history.replaceState) history.replaceState(null, '', '#' + button.dataset.configTab);
+    });
+  });
+
+
+  [['labels_main_line', 'labels_pipeline', 'labels'], ['lines_main_line', 'lines_pipeline', 'lines']].forEach(function (ids) {
+    var mainSelect = document.getElementById(ids[0]);
+    var pipelineSelect = document.getElementById(ids[1]);
+    var tabName = ids[2];
+    if (mainSelect) mainSelect.addEventListener('change', function () { goToSelectedLine(mainSelect, null, tabName); });
+    if (pipelineSelect) pipelineSelect.addEventListener('change', function () { goToSelectedLine(mainSelect, pipelineSelect, tabName); });
+  });
+
+  var boreholeSelect = document.getElementById('config_borehole_select');
+  if (boreholeSelect) boreholeSelect.addEventListener('change', function () { goToSelectedBorehole(boreholeSelect, 'boreholes'); });
+
+  var pointMainSelect = document.getElementById('config_point_main_line_select');
+  if (pointMainSelect) pointMainSelect.addEventListener('change', function () { goToSelectedPointMain(pointMainSelect, 'points'); });
+
+  var pointSelect = document.getElementById('config_point_select');
+  if (pointSelect) pointSelect.addEventListener('change', function () { goToSelectedPoint(pointSelect, 'points'); });
+
+  var mainConfigForm = document.querySelector('.map-config-form');
+  if (mainConfigForm) {
+    mainConfigForm.addEventListener('submit', syncHiddenTargets);
+  }
+
+    var repeatMain = document.getElementById('repeat_main_line');
+  var repeatPipeline = document.getElementById('repeat_pipeline');
+  if (repeatMain) repeatMain.addEventListener('change', function () { goToSelectedLine(repeatMain, null, 'label-repeat'); });
+  if (repeatPipeline) repeatPipeline.addEventListener('change', function () { goToSelectedLine(repeatMain, repeatPipeline, 'label-repeat'); });
+
+  var positionMain = document.getElementById('id_main_line');
+  var positionPipeline = document.getElementById('id_pipeline');
+  if (positionMain) positionMain.addEventListener('change', function () { goToSelectedLine(positionMain, null, 'specific-line'); });
+  if (positionPipeline) positionPipeline.addEventListener('change', function () { goToSelectedLine(positionMain, positionPipeline, 'specific-line'); });
+
+  if (window.location.hash) {
+    var requested = window.location.hash.replace('#', '');
+    if (requested === 'pipeline-points') requested = 'lines';
+    if (document.getElementById(requested)) {
+      openConfigTab(requested);
+      var activeInput = document.getElementById('active_config_tab');
+      if (activeInput) activeInput.value = requested;
+    }
+  }
+})();
+</script>
+{% endblock %}
